@@ -65,6 +65,64 @@ Dự án được chia làm 3 tầng (Layers) hoạt động độc lập và so
 
 ---
 
+## 🔌 Sơ đồ nối dây (Pinout Mapping)
+
+| Tín hiệu | Chân STM32 | Chức năng / Kết nối ngoại vi | Ghi chú |
+| :--- | :--- | :--- | :--- |
+| **X_Step** | `PA0` | X-STEP trên CNC Shield / Driver A4988 | Xung bước trục X (Bàn vẽ) |
+| **X_Dir** | `PA1` | X-DIR trên CNC Shield / Driver A4988 | Chiều quay trục X |
+| **Y_Step** | `PA2` | Y-STEP trên CNC Shield / Driver A4988 | Xung bước trục Y (Cần bút) |
+| **Y_Dir** | `PA3` | Y-DIR trên CNC Shield / Driver A4988 | Chiều quay trục Y |
+| **Stepper_EN** | `PA4` | EN trên CNC Shield / Driver A4988 | Kích hoạt driver (Active LOW) |
+| **Servo_PWM** | `PA8` | Tín hiệu Servo SG90 (Dây cam) | TIM1_CH1 phát PWM 50Hz |
+| **UART_TX** | `PA9` | Chân **RX** của module USB-UART (CH340/CP2102) | Gửi phản hồi "ok" về PC |
+| **UART_RX** | `PA10` | Chân **TX** của module USB-UART (CH340/CP2102) | Nhận lệnh G-code từ PC |
+| **Status LED** | `PC13` | LED tích hợp trên mạch Blue Pill | Báo trạng thái nhận/chạy lệnh |
+| **GND** | `GND` | Nối chung GND của STM32, USB-UART, Nguồn 5V | **Bắt buộc nối chung Mass** |
+
+---
+
+## 🚀 Hướng Dẫn Vận Hành Hệ Thống
+
+### 1. Nạp Firmware cho STM32
+1. Mở project trong **STM32CubeIDE**.
+2. Nhấn nút **Build** (biểu tượng búa 🔨) để biên dịch toàn bộ firmware.
+3. Kết nối mạch nạp ST-Link (SWDIO `PA13`, SWCLK `PA14`) và nạp code vào vi điều khiển STM32F103C8T6.
+
+### 2. Cài đặt môi trường trên Máy Tính (PC)
+```bash
+pip install opencv-python numpy pyserial
+```
+
+### 3. Chuẩn bị máy CNC trước khi vẽ
+1. **Gạt cơ khí về gốc (Zeroing):** Dùng tay đẩy nhẹ bàn vẽ (X) và đầu bút (Y) về sát góc tọa độ `(0, 0)`.
+2. Cắm cáp nguồn 12V cho CNC Shield (nguồn động cơ bước).
+3. Cắm cáp USB-UART vào máy tính.
+
+### 4. Kiểm tra phần cứng bằng chế độ thủ công (Manual Jog)
+Chạy lệnh sau để kiểm tra kết nối, test nhấc/hạ bút và di chuyển motor:
+```bash
+python gcode_sender.py --manual
+```
+*Gõ `up` (nhấc bút), `down` (hạ bút), `test` (vẽ thử ô vuông 10x10mm), `0` (về gốc 0,0).*
+
+### 5. Tạo G-code và Vẽ tranh
+**Cách 1 — Chạy tuần tự:**
+```bash
+# Bước 1: Chuyển ảnh thành G-code (lưu tại output/star.gcode)
+python image_to_gcode.py --input images/star.jpg
+
+# Bước 2: Truyền file G-code xuống máy vẽ
+python gcode_sender.py --file output/star.gcode
+```
+
+**Cách 2 — Tự động Chuyển ảnh & Vẽ ngay lập tức:**
+```bash
+python image_to_gcode.py --input images/star.jpg --send
+```
+
+---
+
 ## 👥 Phân công công việc (Team Members)
 * **Nguyễn Hoàng Minh Phú (Software & Image Processing):** Phát triển GUI Python, xử lý ảnh và thuật toán gửi nhận G-code.
 * **Hà Trọng Sơn (Firmware & G-code Parser):** Lập trình bộ dịch G-code trên STM32, quản lý luồng UART.

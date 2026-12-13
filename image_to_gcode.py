@@ -24,12 +24,21 @@ Yêu cầu:
 =============================================================================
 """
 
-import cv2
-import numpy as np
-import argparse
+import sys
 import os
 import time
 from math import sqrt
+
+if sys.platform.startswith('win'):
+    try:
+        sys.stdout.reconfigure(encoding='utf-8')
+        sys.stderr.reconfigure(encoding='utf-8')
+    except Exception:
+        pass
+
+import cv2
+import numpy as np
+import argparse
 
 # =============================================================================
 # CẤU HÌNH - Thay đổi theo phần cứng của bạn
@@ -477,6 +486,10 @@ def main():
                         help=f"Canny low threshold (default: {Config.CANNY_LOW})")
     parser.add_argument("--canny-high", type=int, default=Config.CANNY_HIGH,
                         help=f"Canny high threshold (default: {Config.CANNY_HIGH})")
+    parser.add_argument("--send", "-s", action="store_true",
+                        help="Tự động kết nối và gửi file G-code xuống máy vẽ STM32 ngay sau khi tạo xong")
+    parser.add_argument("--port", "-p", default=None,
+                        help="Cổng Serial COM của STM32 (ví dụ: COM3)")
 
     args = parser.parse_args()
 
@@ -529,6 +542,20 @@ def main():
     check_gcode(gcode, contours)
 
     print(f"\n✅ Hoàn tất! File G-code: {output_path}")
+
+    # Gửi trực tiếp xuống STM32 nếu có cờ --send
+    if args.send:
+        print("\n" + "=" * 60)
+        print("  ĐANG KHỞI CHẠY BỘ TRUYỀN G-CODE (G-CODE SENDER)...")
+        print("=" * 60)
+        from gcode_sender import select_port, connect_serial, stream_gcode_file
+        port = select_port(args.port)
+        ser = connect_serial(port)
+        try:
+            stream_gcode_file(ser, output_path)
+        finally:
+            ser.close()
+            print("\n[*] Đã đóng kết nối Serial.")
 
 
 if __name__ == "__main__":

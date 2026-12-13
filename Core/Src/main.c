@@ -25,6 +25,8 @@
 #include "software_timer.h"
 #include "Pen_up_down.h"
 #include "Move_to.h"
+#include "uart.h"
+#include "gcode_parser.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -45,8 +47,6 @@
 TIM_HandleTypeDef htim1;
 
 /* USER CODE BEGIN PV */
-float current_X = 0.0; // Biến toàn cục để lưu trữ vị trí X hiện tại
-float current_Y = 0.0; // Biến toàn cục để lưu trữ vị trí Y hiện tại
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -91,24 +91,36 @@ int main(void)
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
   MX_TIM1_Init();
+  MX_USART1_UART_Init();
+
   /* USER CODE BEGIN 2 */
   HAL_TIM_PWM_Start(&htim1, TIM_CHANNEL_1);
+  Comm_Init();
+  Gcode_Parser_Init();
+
+  // Nháy LED 2 lần báo hiệu khởi động xong
+  for (int i = 0; i < 4; i++) {
+      HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13);
+      HAL_Delay(100);
+  }
+  HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET); // LED tắt (sẵn sàng chờ lệnh)
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
+  char gcode_cmd[UART_BUFFER_SIZE];
   while (1)
   { 
+      if (Comm_Get_Line(gcode_cmd, sizeof(gcode_cmd))) {
+          // Bật LED báo đang xử lý lệnh G-code
+          HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_RESET);
 
-	  HAL_GPIO_TogglePin(GPIOC, GPIO_PIN_13); // Nháy đèn
+          // Phân tích và thực thi lệnh G-code
+          Gcode_Parse_Line(gcode_cmd);
 
-    // TEST SERVO (Giữ lại để test cả 3)
-    Pen_up_down(1);
-    HAL_Delay(3000);
-    Pen_up_down(0);
-
-    //Move_X_To(4150);
-    Move_Y_To(4150);
+          // Tắt LED sau khi hoàn thành
+          HAL_GPIO_WritePin(GPIOC, GPIO_PIN_13, GPIO_PIN_SET);
+      }
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -152,6 +164,9 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
+
+  /* Configure USB Clock to 48MHz (72MHz / 1.5) */
+  __HAL_RCC_USB_CONFIG(RCC_USBCLKSOURCE_PLL_DIV1_5);
 }
 
 /**

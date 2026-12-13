@@ -28,3 +28,11 @@ Desktop.ini
 # Output files (generated G-code & review images)
 output/*.gcode
 review/*.png
+
+# STM32CubeIDE / Eclipse build & workspace
+.metadata/
+Debug/
+Release/
+
+# Local Windows helper scripts (machine-specific paths)
+*.bat
