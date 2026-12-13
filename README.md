@@ -59,9 +59,7 @@ Dự án được chia làm 3 tầng (Layers) hoạt động độc lập và so
 
 ## 🎬 Video Demo
 
-[![Mini CNC Plotter Demo](https://img.youtube.com/vi/YOUR_VIDEO_ID/0.jpg)](https://www.youtube.com/watch?v=YOUR_VIDEO_ID)
-
-*(Click vào ảnh trên để xem video quá trình Robot hoạt động trên YouTube)*
+📹 **[Xem / Tải Video Demo (`final_demo.mp4`)](https://github.com/thanhphong2335/CNC-Drawing/blob/main/final_demo.mp4)**
 
 ---
 
