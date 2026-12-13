@@ -59,7 +59,7 @@ Dự án được chia làm 3 tầng (Layers) hoạt động độc lập và so
 
 ## 🎬 Video Demo
 
-📹 **[Xem / Tải Video Demo (`final_demo.mp4`)](https://github.com/thanhphong2335/CNC-Drawing/blob/main/final_demo.mp4)**
+https://github.com/user-attachments/assets/448a916f-88b0-4f7a-b5c7-518215814a14
 
 ---
 
