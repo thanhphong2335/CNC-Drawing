@@ -36,3 +36,5 @@ Release/
 
 # Local Windows helper scripts (machine-specific paths)
 *.bat
+*.spec
+CNC_Plotter.exe

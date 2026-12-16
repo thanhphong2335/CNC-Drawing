@@ -23,8 +23,10 @@ import argparse
 
 if sys.platform.startswith('win'):
     try:
-        sys.stdout.reconfigure(encoding='utf-8')
-        sys.stderr.reconfigure(encoding='utf-8')
+        if sys.stdout is not None:
+            sys.stdout.reconfigure(encoding='utf-8')
+        if sys.stderr is not None:
+            sys.stderr.reconfigure(encoding='utf-8')
     except Exception:
         pass
 
@@ -102,7 +104,7 @@ def connect_serial(port, baudrate=115200, timeout=10):
     return ser
 
 
-def send_line_and_wait_ok(ser, line, timeout_sec=25):
+def send_line_and_wait_ok(ser, line, timeout_sec=45):
     """Gửi một dòng lệnh G-code và đợi STM32 phản hồi 'ok'."""
     clean_line = line.strip()
     if not clean_line or clean_line.startswith(';') or clean_line.startswith('('):

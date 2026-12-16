@@ -13,12 +13,12 @@ void Pen_up_down(uint8_t lift) {
 
     if (lift == PEN_UP) {
         // Nâng bút (Servo góc UP)
-        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 700);
+        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, PEN_UP_PWM);
         current_pen_state = PEN_UP;
     } else {
         // Hạ bút (Servo góc DOWN)
-        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, 500);
+        __HAL_TIM_SET_COMPARE(&htim1, TIM_CHANNEL_1, PEN_DOWN_PWM);
         current_pen_state = PEN_DOWN;
     }
-    HAL_Delay(150); // Đợi servo quay tới vị trí ổn định
+    HAL_Delay(180); // Đợi servo quay tới vị trí ổn định
 }
